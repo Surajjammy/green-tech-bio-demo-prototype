@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Green Tech Bio – App Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#E3EBE5;font-family:Inter,'Noto Sans Tamil','Noto Sans Devanagari',system-ui,sans-serif}
+button,input{font-family:inherit}
+#app{min-height:100vh;display:flex;justify-content:center}
+#switch{display:none}
+@media (max-width:900px){
+  #app{display:block}
+  #app>div{width:100%!important;height:auto!important;min-height:100vh;padding:0!important;gap:0!important;display:block!important;background:#F2F6F2!important}
+  .pane-app{width:100%!important;height:100vh!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+  .pane-admin{width:100%!important;height:auto!important;min-height:100vh;border-radius:0!important}
+  body.show-app .pane-admin{display:none!important}
+  body.show-admin .pane-app{display:none!important}
+  #switch{display:block;position:fixed;right:10px;top:10px;z-index:10;border:0;border-radius:999px;background:#0E3B26;color:#fff;font-size:12px;font-weight:700;padding:8px 14px;cursor:pointer;opacity:.92}
+}
+</style>
+</head>
+<body class="show-app">
+<button id="switch" type="button">Admin panel</button>
+<div id="app"></div>
+<template id="tpl">
+<div style="width:1280px;height:900px;box-sizing:border-box;background:#E3EBE5;color:#16241B;display:flex;gap:32px;align-items:flex-start;padding:28px 24px">
+
+  <div style="width:390px;height:844px;flex:none;box-sizing:border-box;background:#F2F6F2;display:flex;flex-direction:column;overflow:hidden;border:1px solid #CBD8CE;border-radius:34px;box-shadow:0 24px 50px rgba(14,59,38,0.20)">
+    <div style="flex:none;padding:16px 16px 4px">
+      <div style="background:#FFFFFF;border-radius:18px;padding:10px 14px;box-shadow:0 4px 12px rgba(14,59,38,0.10);display:flex;align-items:center;justify-content:center"><img src="logo.png" alt="A Green Tech Bio - A complete solution for the entire crops" style="width:100%;max-width:300px;height:auto;display:block"></div>
+      <div style="margin-top:14px"><div role="group" aria-label="Language" style="display:flex;background:#E4ECE5;border-radius:16px;padding:3px">
+        <sc-for list="{{ langs }}" as="lg" hint-placeholder-count="3">
+          <button onClick="{{ lg.set }}" style="flex:1;border:0;min-height:44px;padding:0 6px;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;background:{{ lg.bg }};color:{{ lg.fg }}">{{ lg.label }}</button>
+        </sc-for>
+      </div></div>
+      <div style="margin-top:10px"><span style="display:inline-block;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;background:{{ chipBg }};color:{{ chipFg }}">{{ custLabel }}</span></div>
+      <sc-if value="{{ scr.home }}" hint-placeholder-val="{{ true }}">
+        <div style="position:relative;margin-top:12px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17563A" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:16px;top:15px"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+          <input type="search" aria-label="{{ t.searchPh }}" placeholder="{{ t.searchPh }}" style="width:100%;box-sizing:border-box;height:50px;border-radius:18px;border:0;background:#FFFFFF;padding:0 14px 0 46px;font-size:16px;color:#16241B;box-shadow:0 6px 18px rgba(14,59,38,0.08)">
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="flex:1;min-height:0;overflow:auto">
+
+      <sc-if value="{{ scr.home }}" hint-placeholder-val="{{ true }}">
+        <div style="position:relative;overflow:hidden;margin:14px 16px 0;padding:20px 18px;border-radius:28px;background:linear-gradient(135deg,#0E3B26 0%,#1F6B3F 100%);color:#FFFFFF;min-height:150px;box-sizing:border-box">
+          <div style="position:absolute;right:-30px;top:-30px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,0.10)"></div>
+          <div style="position:absolute;right:14px;top:18px;width:112px;height:112px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><img src="amino-plus.jpg" alt="" style="height:100px;width:auto;display:block;mix-blend-mode:multiply"></div>
+          <div style="position:relative;max-width:190px;font-size:21px;font-weight:800;line-height:1.2">{{ t.promoTitle }}</div>
+          <div style="position:relative;max-width:190px;margin-top:8px;font-size:12px;line-height:1.45;color:#CFE6D4">{{ t.promoSub }}</div>
+        </div>
+        <div style="margin:14px 16px 0;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px">
+          <div style="background:#FFFFFF;border-radius:18px;padding:10px 4px;text-align:center;box-shadow:0 4px 12px rgba(14,59,38,0.06)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17563A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div style="margin-top:4px;font-size:12px;font-weight:700;line-height:1.25;color:#0E3B26">{{ t.trust1 }}</div></div>
+          <div style="background:#FFFFFF;border-radius:18px;padding:10px 4px;text-align:center;box-shadow:0 4px 12px rgba(14,59,38,0.06)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17563A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg><div style="margin-top:4px;font-size:12px;font-weight:700;line-height:1.25;color:#0E3B26">{{ t.trust2 }}</div></div>
+          <div style="background:#FFFFFF;border-radius:18px;padding:10px 4px;text-align:center;box-shadow:0 4px 12px rgba(14,59,38,0.06)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17563A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div style="margin-top:4px;font-size:12px;font-weight:700;line-height:1.25;color:#0E3B26">{{ t.trust3 }}</div></div>
+        </div>
+        <div style="padding:18px 16px 0;display:flex;align-items:baseline;justify-content:space-between;gap:8px"><h2 style="margin:0;font-size:20px;font-weight:800;color:#0E3B26">{{ t.allProducts }}</h2></div>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px;padding:12px 16px 8px">
+          <sc-for list="{{ products }}" as="p" hint-placeholder-count="3">
+            <div style="background:{{ p.tint }};border-radius:28px;overflow:hidden;display:flex;flex-direction:column">
+              <button onClick="{{ p.open }}" style="border:0;background:transparent;padding:0;text-align:left;cursor:pointer;color:inherit;display:block;width:100%">
+                <div style="position:relative;height:150px;box-sizing:border-box;padding:14px 10px 0">
+                  <img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply">
+                </div>
+                <div style="padding:8px 14px 0">
+                  <div style="font-size:16px;font-weight:800;line-height:1.25;color:#0E3B26">{{ p.name }}</div>
+                  <div style="margin-top:2px;font-size:12px;color:#4F5B50">{{ p.cat }}</div>
+                </div>
+              </button>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 14px 14px">
+                <div><div style="font-size:19px;font-weight:800;color:#0E3B26">{{ p.price }}</div><div style="font-size:11px;color:#4F5B50">{{ t.perPack }}</div></div>
+                <button onClick="{{ p.quick }}" aria-label="{{ p.addLabel }}" style="min-width:48px;min-height:48px;padding:0 12px;border:0;border-radius:16px;background:{{ p.addBg }};color:{{ p.addFg }};font-size:15px;font-weight:800;cursor:pointer">{{ p.addLabel }}</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:4px 16px 18px;text-align:center;font-size:12px;color:#6B776D">{{ t.moreProducts }}</div>
+      </sc-if>
+
+      <sc-if value="{{ scr.product }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:4px 8px 0"><button onClick="{{ goHome }}" aria-label="Back" style="width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16241B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+        <div style="margin:0 16px;height:220px;box-sizing:border-box;border-radius:28px;background:{{ cur.tint }};padding:14px"><img src="{{ cur.img }}" alt="{{ cur.name }}" style="width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply"></div>
+        <div style="padding:12px 16px 0">
+          <h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:800;color:#0E3B26">{{ cur.name }}</h1>
+          <div style="margin-top:2px;font-size:12px;color:#55614F">{{ cur.cat }} · {{ cur.priceLabel }}</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px">
+            <span style="font-size:28px;font-weight:800;color:#17563A">{{ cur.unit }}</span>
+            <sc-if value="{{ cur.hasDisc }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#55614F;text-decoration:line-through">{{ cur.base }}</span></sc-if>
+            <span style="font-size:12px;color:#55614F">{{ t.perPack }}</span>
+          </div>
+        </div>
+        <div style="padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13px;font-weight:600">{{ t.quantity }}</span>
+          <div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #CBD8CE;border-radius:16px;padding:2px">
+            <button aria-label="Decrease" onClick="{{ qtyDec }}" style="width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:20px;font-weight:600;color:#1F4D2E;cursor:pointer">−</button>
+            <span style="min-width:36px;text-align:center;font-size:16px;font-weight:700">{{ qty }}</span>
+            <button aria-label="Increase" onClick="{{ qtyInc }}" style="width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:20px;font-weight:600;color:#1F4D2E;cursor:pointer">+</button>
+          </div>
+        </div>
+        <div style="padding:6px 16px 0;display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:#55614F">{{ t.tryQty }}</span>
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.set }}" style="min-height:44px;min-width:44px;border:1px solid #CBD8CE;border-radius:10px;background:#FFFFFF;font-size:13px;font-weight:600;color:#16241B;cursor:pointer">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div style="margin:10px 16px 0;background:#FFFFFF;border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:10px 12px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{ t.tierTitle }}</div>
+          <sc-for list="{{ tiers }}" as="r" hint-placeholder-count="4">
+            <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;font-size:12px;background:{{ r.bg }};font-weight:{{ r.fw }}"><span>{{ r.label }}</span><span style="text-align:right">{{ r.val }}</span></div>
+          </sc-for>
+        </div>
+        <div style="margin:10px 16px 0;display:flex;align-items:center;gap:12px;background:#1F4D2E;color:#FFFFFF;border-radius:20px;padding:10px 12px">
+          <div style="width:44px;height:44px;flex:none;border-radius:50%;background:#F2C14E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#16241B" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
+          <div><div style="font-size:13px;font-weight:600">{{ t.videoTitle }}</div><div style="font-size:12px;color:#D5E6D2;margin-top:2px">{{ t.videoSub }}</div></div>
+        </div>
+        <div style="padding:12px 16px 16px;display:flex;align-items:center;gap:12px">
+          <div style="flex:none"><div style="font-size:12px;color:#55614F">{{ t.total }}</div><div style="font-size:18px;font-weight:700">{{ cur.lineTotal }}</div></div>
+          <button onClick="{{ addCart }}" style="flex:1;min-height:48px;border:0;border-radius:18px;background:linear-gradient(120deg,#0E3B26,#2B7D4D);box-shadow:0 8px 16px rgba(14,59,38,0.25);color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer">{{ t.addToCart }}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ scr.cart }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:12px 16px 0"><h1 style="margin:0;font-size:22px;font-weight:700">{{ t.cartTitle }}</h1></div>
+        <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:32px 16px;text-align:center">
+            <p style="margin:0;font-size:15px;color:#4F5B50">{{ t.empty }}</p>
+            <button onClick="{{ goHome }}" style="margin-top:16px;min-height:48px;padding:0 20px;border:1px solid #1F4D2E;border-radius:16px;background:transparent;color:#1F4D2E;font-size:14px;font-weight:600;cursor:pointer">{{ t.continueShop }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cartFull }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+              <div style="background:#FFFFFF;border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:10px 12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><img src="{{ l.img }}" alt="" style="width:56px;height:56px;flex:none;object-fit:contain;background:#EAF3EC;border-radius:20px;padding:4px;box-sizing:border-box;mix-blend-mode:multiply"><span style="flex:1;font-size:14px;font-weight:600;line-height:1.3">{{ l.name }}</span><span style="font-size:14px;font-weight:700;white-space:nowrap">{{ l.total }}</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+                  <span style="font-size:12px;color:#55614F">{{ l.unit }} × {{ l.qty }}</span>
+                  <div style="display:flex;align-items:center">
+                    <button aria-label="Decrease" onClick="{{ l.dec }}" style="width:44px;height:44px;border:0;background:transparent;font-size:20px;font-weight:600;color:#1F4D2E;cursor:pointer">−</button>
+                    <span style="min-width:24px;text-align:center;font-size:15px;font-weight:700">{{ l.qty }}</span>
+                    <button aria-label="Increase" onClick="{{ l.inc }}" style="width:44px;height:44px;border:0;background:transparent;font-size:20px;font-weight:600;color:#1F4D2E;cursor:pointer">+</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin:12px 16px 0;display:flex;flex-direction:column;gap:6px;font-size:14px">
+            <div style="display:flex;justify-content:space-between"><span style="color:#4F5B50">{{ t.items }}</span><span>{{ sub }}</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#4F5B50">{{ t.discount }}</span><span>− {{ disc }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:17px;border-top:1px solid #DDD8C8;padding-top:8px"><span>{{ t.total }}</span><span>{{ total }}</span></div>
+            <p style="margin:0;font-size:12px;color:#55614F">{{ t.taxNote }}</p>
+          </div>
+          <div style="padding:12px 16px 16px"><button onClick="{{ goCheckout }}" style="width:100%;min-height:52px;border:0;border-radius:18px;background:linear-gradient(120deg,#0E3B26,#2B7D4D);box-shadow:0 8px 16px rgba(14,59,38,0.25);color:#FFFFFF;font-size:17px;font-weight:600;cursor:pointer">{{ t.checkout }}</button></div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ scr.checkout }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:4px 8px 0;display:flex;align-items:center;gap:4px"><button onClick="{{ goCart }}" aria-label="Back" style="width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16241B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="margin:0;font-size:20px;font-weight:700">{{ t.checkout }}</h1></div>
+        <div style="margin:8px 16px 0;display:flex;justify-content:space-between;align-items:baseline;background:#FFFFFF;border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:12px 14px"><span style="font-size:14px;color:#4F5B50">{{ t.total }}</span><span style="font-size:22px;font-weight:700">{{ total }}</span></div>
+        <sc-if value="{{ isFarmer }}" hint-placeholder-val="{{ true }}">
+          <div style="margin:12px 16px 0;background:#E6F0E4;border:2px solid #1F4D2E;border-radius:20px;padding:12px 14px">
+            <div style="font-size:14px;font-weight:700">{{ t.payCreditTitle }}</div>
+            <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin-top:10px">
+              <div><div style="font-size:11px;color:#3A4A3E">{{ t.creditLimit }}</div><div style="font-size:14px;font-weight:700">{{ creditLimit }}</div></div>
+              <div><div style="font-size:11px;color:#3A4A3E">{{ t.creditUsed }}</div><div style="font-size:14px;font-weight:700">{{ creditUsed }}</div></div>
+              <div><div style="font-size:11px;color:#3A4A3E">{{ t.creditAvail }}</div><div style="font-size:14px;font-weight:700">{{ creditAvail }}</div></div>
+            </div>
+          </div>
+          <sc-if value="{{ overCredit }}" hint-placeholder-val="{{ false }}"><p style="margin:10px 16px 0;font-size:13px;font-weight:600;color:#9A2F0F">{{ t.overCredit }}</p></sc-if>
+          <div style="padding:16px"><button onClick="{{ placeOrder }}" style="width:100%;min-height:52px;border:0;border-radius:16px;background:{{ placeBg }};color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer">{{ t.placeOrder }}</button></div>
+        </sc-if>
+        <sc-if value="{{ isDealer }}" hint-placeholder-val="{{ false }}">
+          <div style="margin:12px 16px 0;background:#E6F0E4;border:2px solid #1F4D2E;border-radius:20px;padding:12px 14px">
+            <div style="font-size:14px;font-weight:700">{{ t.payNowTitle }}</div>
+            <p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4A3E">{{ t.dealerRule }}</p>
+          </div>
+          <div style="padding:16px"><button onClick="{{ placeOrder }}" style="width:100%;min-height:52px;border:0;border-radius:18px;background:linear-gradient(120deg,#0E3B26,#2B7D4D);box-shadow:0 8px 16px rgba(14,59,38,0.25);color:#FFFFFF;font-size:17px;font-weight:600;cursor:pointer">{{ t.payPlace }}</button></div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ scr.done }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:48px 24px;text-align:center">
+          <div style="width:64px;height:64px;margin:0 auto;border-radius:50%;background:#1F4D2E;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+          <h1 style="margin:16px 0 0;font-size:22px;font-weight:700">{{ t.doneTitle }}</h1>
+          <p style="margin:6px 0 0;font-size:13px;color:#55614F">{{ t.orderNo }} {{ lastId }}</p>
+          <p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#3A4A3E">{{ doneMsg }}</p>
+          <button onClick="{{ goHome }}" style="margin-top:20px;min-height:48px;padding:0 20px;border:1px solid #1F4D2E;border-radius:16px;background:transparent;color:#1F4D2E;font-size:14px;font-weight:600;cursor:pointer">{{ t.continueShop }}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ scr.account }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:12px 16px 0"><h1 style="margin:0;font-size:22px;font-weight:700">{{ t.tabAccount }}</h1></div>
+        <div style="margin:12px 16px 0;background:#FFFFFF;border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:12px 14px">
+          <div style="font-size:14px;font-weight:700">{{ custLabel }}</div>
+          <sc-if value="{{ isFarmer }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin-top:10px">
+              <div><div style="font-size:11px;color:#55614F">{{ t.creditLimit }}</div><div style="font-size:14px;font-weight:700">{{ creditLimit }}</div></div>
+              <div><div style="font-size:11px;color:#55614F">{{ t.creditUsed }}</div><div style="font-size:14px;font-weight:700">{{ creditUsed }}</div></div>
+              <div><div style="font-size:11px;color:#55614F">{{ t.creditAvail }}</div><div style="font-size:14px;font-weight:700">{{ creditAvail }}</div></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isPending }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#3A4A3E">{{ t.pendingMsg }}</p></sc-if>
+          <sc-if value="{{ isDealer }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#3A4A3E">{{ t.approvedMsg }}</p></sc-if>
+        </div>
+        <sc-if value="{{ isFarmer }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:12px 16px 0"><button onClick="{{ goApply }}" style="width:100%;min-height:48px;border:1px solid #1F4D2E;border-radius:16px;background:transparent;color:#1F4D2E;font-size:14px;font-weight:600;cursor:pointer">{{ t.applyDealer }}</button></div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ scr.apply }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:4px 8px 0;display:flex;align-items:center;gap:4px"><button onClick="{{ goAccount }}" aria-label="Back" style="width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16241B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="margin:0;font-size:18px;font-weight:700">{{ t.applyDealer }}</h1></div>
+        <div style="padding:12px 16px 0">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{ t.bizName }}</div>
+          <div style="min-height:48px;box-sizing:border-box;display:flex;align-items:center;padding:0 14px;border:1px solid #CBD8CE;border-radius:16px;background:#FFFFFF;font-size:15px">Sample Agro Traders</div>
+          <div style="font-size:13px;font-weight:600;margin:14px 0 6px">{{ t.licenceNo }}</div>
+          <div style="min-height:48px;box-sizing:border-box;display:flex;align-items:center;padding:0 14px;border:1px solid #CBD8CE;border-radius:16px;background:#FFFFFF;font-size:15px">TN-FERT-2024-0187</div>
+          <div style="font-size:13px;font-weight:600;margin:14px 0 6px">{{ t.gstNo }}</div>
+          <div style="min-height:48px;box-sizing:border-box;display:flex;align-items:center;padding:0 14px;border:1px solid #CBD8CE;border-radius:16px;background:#FFFFFF;font-size:15px">33ABCDE1234F1Z5</div>
+          <button onClick="{{ doUpload }}" style="margin-top:14px;width:100%;min-height:48px;border:1px dashed #1F4D2E;border-radius:16px;background:#E6F0E4;color:#1F4D2E;font-size:14px;font-weight:600;cursor:pointer">{{ uploadLabel }}</button>
+          <button onClick="{{ doSubmit }}" style="margin-top:14px;width:100%;min-height:52px;border:0;border-radius:16px;background:{{ submitBg }};color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer">{{ t.submit }}</button>
+        </div>
+      </sc-if>
+
+    </div>
+
+    <sc-if value="{{ showBar }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ goCart }}" style="flex:none;margin:0 14px 8px;min-height:54px;box-sizing:border-box;border:0;border-radius:18px;background:linear-gradient(120deg,#0E3B26,#2B7D4D);box-shadow:0 8px 18px rgba(14,59,38,0.35);color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer"><span>{{ cartCount }} {{ t.items }} · {{ total }}</span><span>{{ t.viewCart }} ›</span></button>
+    </sc-if>
+    <nav aria-label="Main" style="flex:none;height:64px;margin:0 14px 12px;border-radius:22px;box-shadow:0 10px 26px rgba(14,59,38,0.18);box-sizing:border-box;background:#FFFFFF;border:1px solid #E4ECE5;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr))">
+      <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+        <button onClick="{{ tb.go }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:{{ tb.color }};font-size:11px;font-weight:{{ tb.fw }}">
+          <span style="position:relative;display:flex">
+            <sc-if value="{{ tb.isHome }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg></sc-if>
+            <sc-if value="{{ tb.isCart }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.500 11h10l2-8H6"/><circle cx="9" cy="19" r="1.500"/><circle cx="17" cy="19" r="1.500"/></svg></sc-if>
+            <sc-if value="{{ tb.isAccount }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></sc-if>
+            <sc-if value="{{ tb.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-4px;right:-10px;min-width:16px;height:16px;border-radius:8px;background:#B8741A;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;box-sizing:border-box">{{ tb.badge }}</span></sc-if>
+          </span>
+          {{ tb.label }}
+        </button>
+      </sc-for>
+    </nav>
+  </div>
+
+  <div style="flex:1;min-width:0;height:844px;box-sizing:border-box;background:#FFFFFF;border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;display:flex;flex-direction:column;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:linear-gradient(120deg,#0B3321,#2B7D4D);color:#FFFFFF">
+      <div><div style="font-size:16px;font-weight:700">Admin panel</div><div style="font-size:12px;color:#D5E6D2;margin-top:2px">Changes here show up in the app straight away</div></div>
+      <button onClick="{{ resetDemo }}" style="min-height:44px;padding:0 16px;border:1px solid #FFFFFF;border-radius:10px;background:transparent;color:#FFFFFF;font-size:13px;font-weight:600;cursor:pointer">Reset demo</button>
+    </div>
+    <div style="display:flex;gap:8px;padding:12px 20px 0;border-bottom:1px solid #E4ECE5">
+      <sc-for list="{{ adminTabs }}" as="at" hint-placeholder-count="3">
+        <button onClick="{{ at.set }}" style="min-height:44px;padding:0 16px;border:0;border-bottom:3px solid {{ at.line }};background:transparent;font-size:14px;font-weight:{{ at.fw }};color:{{ at.color }};cursor:pointer">{{ at.label }}</button>
+      </sc-for>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:20px">
+
+      <sc-if value="{{ adm.requests }}" hint-placeholder-val="{{ true }}">
+        <h2 style="margin:0;font-size:18px;font-weight:700">Dealer requests</h2>
+        <p style="margin:4px 0 16px;font-size:13px;color:#4F5B50">Check the documents, then approve or reject. Dealer prices unlock only after approval.</p>
+        <sc-if value="{{ isPending }}" hint-placeholder-val="{{ false }}">
+          <div style="border:2px solid #B8741A;border-radius:20px;padding:16px;background:#FDF6E3">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:15px">Sample Agro Traders</strong><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#F8E7B5;color:#5A4100;font-size:12px;font-weight:600">Waiting for approval</span></div>
+            <p style="margin:8px 0 0;font-size:13px;color:#3A4A3E">Applied for a dealer account. Licence document: licence.pdf</p>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+              <button onClick="{{ approve }}" style="min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#1F4D2E;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer">Approve</button>
+              <button onClick="{{ reject }}" style="min-height:44px;padding:0 20px;border:1px solid #1F4D2E;border-radius:10px;background:transparent;color:#1F4D2E;font-size:14px;font-weight:600;cursor:pointer">Reject</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isDealer }}" hint-placeholder-val="{{ false }}">
+          <div style="border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:16px;background:#F3F8F1">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:15px">Sample Agro Traders</strong><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#DCEBD8;color:#1F4D2E;font-size:12px;font-weight:600">Approved</span></div>
+            <p style="margin:8px 0 0;font-size:13px;color:#3A4A3E">Dealer prices are now active in the app. Orders are dispatched after payment.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isFarmer }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px dashed #CBD8CE;border-radius:20px;padding:24px;text-align:center;font-size:14px;color:#4F5B50">No pending requests. In the app, open Account and apply for a dealer account to see one here.</div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ adm.pricing }}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin:0;font-size:18px;font-weight:700">Pricing</h2>
+        <p style="margin:4px 0 16px;font-size:13px;color:#4F5B50">Separate farmer and dealer prices for each product. Use the buttons to change a price and watch the app.</p>
+        <div style="border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);gap:8px;padding:10px 14px;background:#F7F5EE;font-size:12px;font-weight:600;color:#4F5B50"><span>Product</span><span>Farmer price</span><span>Dealer price</span></div>
+          <sc-for list="{{ priceRows }}" as="r" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);gap:8px;align-items:center;padding:6px 14px;border-top:1px solid #EEEADC;font-size:14px">
+              <span style="font-weight:600">{{ r.name }}</span>
+              <div style="display:flex;align-items:center"><button aria-label="Lower farmer price" onClick="{{ r.b2cDown }}" style="width:44px;height:44px;border:0;background:transparent;font-size:18px;font-weight:700;color:#1F4D2E;cursor:pointer">−</button><span style="min-width:52px;text-align:center;font-weight:700">{{ r.b2c }}</span><button aria-label="Raise farmer price" onClick="{{ r.b2cUp }}" style="width:44px;height:44px;border:0;background:transparent;font-size:18px;font-weight:700;color:#1F4D2E;cursor:pointer">+</button></div>
+              <div style="display:flex;align-items:center"><button aria-label="Lower dealer price" onClick="{{ r.b2bDown }}" style="width:44px;height:44px;border:0;background:transparent;font-size:18px;font-weight:700;color:#1F4D2E;cursor:pointer">−</button><span style="min-width:52px;text-align:center;font-weight:700">{{ r.b2b }}</span><button aria-label="Raise dealer price" onClick="{{ r.b2bUp }}" style="width:44px;height:44px;border:0;background:transparent;font-size:18px;font-weight:700;color:#1F4D2E;cursor:pointer">+</button></div>
+            </div>
+          </sc-for>
+        </div>
+        <h3 style="margin:20px 0 8px;font-size:15px;font-weight:700">Quantity pricing</h3>
+        <div style="border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;overflow:hidden;font-size:14px">
+          <div style="display:flex;justify-content:space-between;padding:10px 14px"><span>1 to 5 packs</span><span>Standard price</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid #EEEADC"><span>6 to 10 packs</span><span>5% off</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid #EEEADC"><span>11 to 50 packs</span><span>10% off</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid #EEEADC"><span>Above 50 packs</span><span>Special price, needs approval</span></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ adm.orders }}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin:0;font-size:18px;font-weight:700">Orders and credit</h2>
+        <p style="margin:4px 0 16px;font-size:13px;color:#4F5B50">Orders placed in the app appear here. Farmer orders go on credit, dealer orders are paid first.</p>
+        <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:12px">
+          <div style="border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:12px 14px"><div style="font-size:12px;color:#4F5B50">Farmer credit limit</div><div style="margin-top:4px;font-size:20px;font-weight:700">{{ creditLimit }}</div></div>
+          <div style="border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:12px 14px"><div style="font-size:12px;color:#4F5B50">Credit used</div><div style="margin-top:4px;font-size:20px;font-weight:700">{{ creditUsed }}</div></div>
+          <div style="border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;padding:12px 14px"><div style="font-size:12px;color:#4F5B50">Credit available</div><div style="margin-top:4px;font-size:20px;font-weight:700">{{ creditAvail }}</div></div>
+        </div>
+        <sc-if value="{{ noOrders }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:16px;border:1px dashed #CBD8CE;border-radius:20px;padding:24px;text-align:center;font-size:14px;color:#4F5B50">No orders yet. Place one from the app.</div>
+        </sc-if>
+        <sc-if value="{{ hasOrders }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:16px;border:0;box-shadow:0 6px 18px rgba(14,59,38,0.08);border-radius:20px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:70px 70px minmax(0, 1fr) 110px 90px;gap:8px;padding:10px 14px;background:#F7F5EE;font-size:12px;font-weight:600;color:#4F5B50"><span>Order</span><span>Customer</span><span>Items</span><span>Payment</span><span>Total</span></div>
+            <sc-for list="{{ orderRows }}" as="o" hint-placeholder-count="2">
+              <div style="display:grid;grid-template-columns:70px 70px minmax(0, 1fr) 110px 90px;gap:8px;padding:12px 14px;border-top:1px solid #EEEADC;font-size:13px;align-items:center"><span style="font-weight:600">{{ o.id }}</span><span>{{ o.who }}</span><span>{{ o.summary }}</span><span>{{ o.pay }}</span><span style="font-weight:700">{{ o.total }}</span></div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </sc-if>
+
+    </div>
+  </div>
+</div>
+</template>
+<script>
+class DCLogic { constructor(){ this.state = {}; } setState(o){ this.state = Object.assign({}, this.state, o); window.__render(); } }
+
+const T = {
+  en: { gstNo:'GST number', promoTitle:'Buy more, save more', promoSub:'5% off from 6 packs, 10% off from 11 packs', allProducts:'All products', saveBadge:'Save up to 10%', addShort:'Add', moreProducts:'More products coming soon', trust1:'Original product', trust2:'Home delivery', trust3:'Easy credit', searchPh:'Search products', viewCart:'View cart', greet:'What does your crop need?', demoNote:'Sample prices, for demo only', perPack:'per pack', view:'View', addToCart:'Add to cart', quantity:'Packs', tryQty:'Try', tierTitle:'Quantity pricing',
+    t1:'1–5 packs', t2:'6–10 packs', t3:'11–50 packs', t4:'Above 50 packs', v1:'Standard price', v2:'5% off', v3:'10% off', v4:'Special price, ask us',
+    videoTitle:'How to use this product', videoSub:'Crops, dosage and safety', cartTitle:'Cart', items:'Items', discount:'Quantity discount', total:'Total', taxNote:'Taxes are added on the invoice.',
+    checkout:'Checkout', empty:'Your cart is empty', continueShop:'Continue shopping', payCreditTitle:'Pay later, on credit', creditLimit:'Credit limit', creditUsed:'Used', creditAvail:'Available',
+    overCredit:'This order is above your available credit.', payNowTitle:'Pay now (UPI or card)', dealerRule:'Dealer orders are dispatched after payment is confirmed.', placeOrder:'Place order', payPlace:'Pay and place order',
+    doneTitle:'Order placed', orderNo:'Order', doneCredit:'Added to your credit balance. We will dispatch it soon.', donePaid:'Payment received. Your order will be dispatched.',
+    tabHome:'Home', tabCart:'Cart', tabAccount:'Account', farmerLbl:'Farmer account · farmer prices', dealerPendingLbl:'Dealer account · waiting for approval', dealerApprovedLbl:'Dealer account · dealer prices',
+    applyDealer:'Apply for a dealer account', bizName:'Business name', licenceNo:'Licence number', upload:'Upload licence', uploaded:'licence.pdf attached', submit:'Submit for approval',
+    pendingMsg:'We are checking your documents. Dealer prices unlock after approval.', approvedMsg:'Dealer prices are active. Orders are dispatched after payment.', priceFarmer:'Farmer price', priceDealer:'Dealer price' },
+  ta: { gstNo:'GST எண்', trust1:'உண்மையான பொருள்', trust2:'வீட்டு டெலிவரி', trust3:'எளிய கடன்', promoTitle:'அதிகம் வாங்குங்கள், அதிகம் சேமியுங்கள்', promoSub:'6 பேக்கிலிருந்து 5% தள்ளுபடி, 11 பேக்கிலிருந்து 10% தள்ளுபடி', allProducts:'அனைத்து பொருட்கள்', saveBadge:'10% வரை சேமிப்பு', addShort:'சேர்', moreProducts:'மேலும் பொருட்கள்', searchPh:'பொருட்களைத் தேடுங்கள்', viewCart:'கார்ட்டைப் பார்க்க', greet:'உங்கள் பயிருக்கு என்ன தேவை?', demoNote:'மாதிரி விலைகள், டெமோவிற்கு மட்டும்', perPack:'ஒரு பேக்', view:'பார்க்க', addToCart:'கார்ட்டில் சேர்', quantity:'பேக் எண்ணிக்கை', tryQty:'முயற்சி', tierTitle:'அளவுக்கேற்ற விலை',
+    t1:'1–5 பேக்', t2:'6–10 பேக்', t3:'11–50 பேக்', t4:'50 பேக்கிற்கு மேல்', v1:'வழக்கமான விலை', v2:'5% தள்ளுபடி', v3:'10% தள்ளுபடி', v4:'சிறப்பு விலை, எங்களிடம் கேளுங்கள்',
+    videoTitle:'இந்தப் பொருளை எப்படிப் பயன்படுத்துவது', videoSub:'பயிர்கள், அளவு, பாதுகாப்பு', cartTitle:'கார்ட்', items:'பொருட்கள்', discount:'அளவு தள்ளுபடி', total:'மொத்தம்', taxNote:'வரிகள் விலைப்பட்டியலில் சேர்க்கப்படும்.',
+    checkout:'செக்அவுட்', empty:'உங்கள் கார்ட் காலியாக உள்ளது', continueShop:'தொடர்ந்து வாங்கவும்', payCreditTitle:'கடனில் வாங்கி, பிறகு செலுத்துங்கள்', creditLimit:'கடன் வரம்பு', creditUsed:'பயன்படுத்தியது', creditAvail:'மீதம்',
+    overCredit:'இந்த ஆர்டர் உங்கள் மீதமுள்ள கடன் வரம்பை மீறுகிறது.', payNowTitle:'இப்போதே செலுத்துங்கள் (UPI அல்லது கார்டு)', dealerRule:'பணம் உறுதியான பிறகே டீலர் ஆர்டர்கள் அனுப்பப்படும்.', placeOrder:'ஆர்டர் செய்யுங்கள்', payPlace:'செலுத்தி ஆர்டர் செய்யுங்கள்',
+    doneTitle:'ஆர்டர் செய்யப்பட்டது', orderNo:'ஆர்டர்', doneCredit:'உங்கள் கடன் இருப்பில் சேர்க்கப்பட்டது. விரைவில் அனுப்புவோம்.', donePaid:'பணம் பெறப்பட்டது. உங்கள் ஆர்டர் அனுப்பப்படும்.',
+    tabHome:'முகப்பு', tabCart:'கார்ட்', tabAccount:'கணக்கு', farmerLbl:'விவசாயி கணக்கு · விவசாயி விலை', dealerPendingLbl:'டீலர் கணக்கு · ஒப்புதலுக்காகக் காத்திருக்கிறது', dealerApprovedLbl:'டீலர் கணக்கு · டீலர் விலை',
+    applyDealer:'டீலர் கணக்கிற்கு விண்ணப்பிக்கவும்', bizName:'வணிகப் பெயர்', licenceNo:'உரிம எண்', upload:'உரிமத்தைப் பதிவேற்றுங்கள்', uploaded:'licence.pdf இணைக்கப்பட்டது', submit:'ஒப்புதலுக்கு சமர்ப்பிக்கவும்',
+    pendingMsg:'உங்கள் ஆவணங்களைச் சரிபார்க்கிறோம். ஒப்புதலுக்குப் பிறகு டீலர் விலை கிடைக்கும்.', approvedMsg:'டீலர் விலைகள் செயலில் உள்ளன. பணம் செலுத்திய பிறகு ஆர்டர்கள் அனுப்பப்படும்.', priceFarmer:'விவசாயி விலை', priceDealer:'டீலர் விலை' },
+  hi: { gstNo:'GST नंबर', trust1:'असली उत्पाद', trust2:'घर तक डिलीवरी', trust3:'आसान उधार', promoTitle:'जितना ज़्यादा खरीदें, उतनी ज़्यादा बचत', promoSub:'6 पैक से 5% छूट, 11 पैक से 10% छूट', allProducts:'सभी उत्पाद', saveBadge:'10% तक बचत', addShort:'जोड़ें', moreProducts:'और उत्पाद', searchPh:'उत्पाद खोजें', viewCart:'कार्ट देखें', greet:'आपकी फसल को क्या चाहिए?', demoNote:'नमूना मूल्य, केवल डेमो के लिए', perPack:'प्रति पैक', view:'देखें', addToCart:'कार्ट में जोड़ें', quantity:'पैक की संख्या', tryQty:'आज़माएँ', tierTitle:'मात्रा के अनुसार मूल्य',
+    t1:'1–5 पैक', t2:'6–10 पैक', t3:'11–50 पैक', t4:'50 पैक से अधिक', v1:'सामान्य मूल्य', v2:'5% छूट', v3:'10% छूट', v4:'विशेष मूल्य, हमसे पूछें',
+    videoTitle:'इस उत्पाद का उपयोग कैसे करें', videoSub:'फसलें, मात्रा और सुरक्षा', cartTitle:'कार्ट', items:'सामान', discount:'मात्रा छूट', total:'कुल', taxNote:'कर चालान में जोड़े जाएंगे।',
+    checkout:'चेकआउट', empty:'आपका कार्ट खाली है', continueShop:'खरीदारी जारी रखें', payCreditTitle:'उधार पर लें, बाद में भुगतान करें', creditLimit:'क्रेडिट सीमा', creditUsed:'उपयोग किया', creditAvail:'शेष',
+    overCredit:'यह ऑर्डर आपकी उपलब्ध क्रेडिट सीमा से अधिक है।', payNowTitle:'अभी भुगतान करें (UPI या कार्ड)', dealerRule:'भुगतान की पुष्टि के बाद ही डीलर ऑर्डर भेजे जाते हैं।', placeOrder:'ऑर्डर करें', payPlace:'भुगतान करके ऑर्डर करें',
+    doneTitle:'ऑर्डर हो गया', orderNo:'ऑर्डर', doneCredit:'आपके क्रेडिट बैलेंस में जोड़ा गया। हम जल्द ही भेजेंगे।', donePaid:'भुगतान मिल गया। आपका ऑर्डर भेजा जाएगा।',
+    tabHome:'होम', tabCart:'कार्ट', tabAccount:'खाता', farmerLbl:'किसान खाता · किसान मूल्य', dealerPendingLbl:'डीलर खाता · अनुमोदन की प्रतीक्षा', dealerApprovedLbl:'डीलर खाता · डीलर मूल्य',
+    applyDealer:'डीलर खाते के लिए आवेदन करें', bizName:'व्यवसाय का नाम', licenceNo:'लाइसेंस नंबर', upload:'लाइसेंस अपलोड करें', uploaded:'licence.pdf संलग्न', submit:'अनुमोदन के लिए जमा करें',
+    pendingMsg:'हम आपके दस्तावेज़ जाँच रहे हैं। अनुमोदन के बाद डीलर मूल्य खुलेंगे।', approvedMsg:'डीलर मूल्य सक्रिय हैं। भुगतान के बाद ऑर्डर भेजे जाते हैं।', priceFarmer:'किसान मूल्य', priceDealer:'डीलर मूल्य' }
+};
+const PRODUCTS = [
+  { id:'animo', tint:'#FFF1BF', accent:'#E5B800', img:'amino-plus.jpg', cat:{en:'Liquid', ta:'திரவம்', hi:'लिक्विड'}, name:{en:'Amino Plus', ta:'Amino Plus', hi:'Amino Plus'} },
+  { id:'greengold', tint:'#D9EEDD', accent:'#1F6B3F', img:'green-gold.jpg', cat:{en:'Liquid', ta:'திரவம்', hi:'लिक्विड'}, name:{en:'Green Gold', ta:'Green Gold', hi:'Green Gold'} },
+  { id:'neemgold', tint:'#E6F0CF', accent:'#7BA33B', img:'neem-gold.jpg', cat:{en:'Liquid', ta:'திரவம்', hi:'लिक्विड'}, name:{en:'Neem Gold', ta:'Neem Gold', hi:'Neem Gold'} }
+];
+const DEF = { lang:'en', screen:'home', pid:'animo', qty:1, cart:[], cust:'farmer', adminTab:'requests', orders:[], nextId:1001, lastId:'', lastPay:'credit', uploaded:false,
+  prices:{ animo:{b2c:450, b2b:380}, greengold:{b2c:620, b2b:520}, neemgold:{b2c:380, b2b:320} } };
+const CREDIT_LIMIT = 50000, CREDIT_BASE = 12000;
+const rs = (n) => '₹ ' + Math.round(n).toLocaleString('en-IN');
+const pctOf = (q) => (q <= 5 ? 0 : (q <= 10 ? 5 : 10));
+const tierIdx = (q) => (q <= 5 ? 0 : (q <= 10 ? 1 : (q <= 50 ? 2 : 3)));
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = Object.assign({}, DEF, this.state || {});
+    const set = (o) => this.setState(o);
+    const t = T[st.lang];
+    const dealer = st.cust === 'dealerApproved';
+    const pending = st.cust === 'dealerPending';
+    const farmer = st.cust === 'farmer';
+    const unitOf = (id) => (dealer ? st.prices[id].b2b : st.prices[id].b2c);
+    const pName = (p) => p.name[st.lang];
+
+    const langs = [['en', 'EN'], ['ta', 'தமிழ்'], ['hi', 'हिन्दी']].map((x) => ({
+      label: x[1], set: () => set({ lang: x[0] }),
+      bg: st.lang === x[0] ? '#17563A' : 'transparent', fg: st.lang === x[0] ? '#FFFFFF' : '#3A4A3E'
+    }));
+
+    const custLabel = dealer ? t.dealerApprovedLbl : (pending ? t.dealerPendingLbl : t.farmerLbl);
+    const chipBg = dealer ? '#DCEBD8' : (pending ? '#F8E7B5' : '#E6F0E4');
+    const chipFg = dealer ? '#1F4D2E' : (pending ? '#5A4100' : '#1F4D2E');
+
+    const upsert = (cart, id, q) => {
+      const found = cart.find((c) => c.id === id);
+      if (found) { return cart.map((c) => (c.id === id ? { id: id, qty: q } : c)); }
+      return cart.concat([{ id: id, qty: q }]);
+    };
+    const inCart = (id) => { const f = st.cart.find((c) => c.id === id); return f ? f.qty : 0; };
+    const products = PRODUCTS.map((p) => ({
+      name: pName(p), accent: p.accent, tint: p.tint, img: p.img, cat: p.cat[st.lang], price: rs(unitOf(p.id)),
+      open: () => set({ screen: 'product', pid: p.id, qty: 1 }),
+      quick: () => set({ cart: upsert(st.cart, p.id, inCart(p.id) + 1) }),
+      addLabel: inCart(p.id) > 0 ? ('✓ ' + inCart(p.id)) : '+ ' + t.addShort,
+      addBg: inCart(p.id) > 0 ? '#E6F0E4' : '#1F4D2E', addFg: inCart(p.id) > 0 ? '#1F4D2E' : '#FFFFFF'
+    }));
+
+    const cp = PRODUCTS.find((p) => p.id === st.pid);
+    const base = unitOf(cp.id);
+    const pc = pctOf(st.qty);
+    const unitNow = base * (100 - pc) / 100;
+    const cur = { name: pName(cp), tint: cp.tint, img: cp.img, cat: cp.cat[st.lang], priceLabel: dealer ? t.priceDealer : t.priceFarmer,
+      unit: rs(unitNow), base: rs(base), hasDisc: pc > 0, lineTotal: rs(unitNow * st.qty) };
+    const ti = tierIdx(st.qty);
+    const tierLabels = [[t.t1, t.v1], [t.t2, t.v2], [t.t3, t.v3], [t.t4, t.v4]];
+    const tiers = tierLabels.map((r, i) => ({ label: r[0], val: r[1], bg: i === ti ? '#E6F0E4' : 'transparent', fw: i === ti ? '700' : '400' }));
+    const chips = [1, 6, 11, 51].map((n) => ({ label: String(n), set: () => set({ qty: n }) }));
+
+    const addCart = () => set({ cart: upsert(st.cart, st.pid, st.qty), screen: 'cart' });
+
+    const lines = st.cart.map((c) => {
+      const p = PRODUCTS.find((x) => x.id === c.id);
+      const u = unitOf(c.id);
+      const q = pctOf(c.qty);
+      return { id: c.id, name: pName(p), img: p.img, qty: c.qty, unit: rs(u * (100 - q) / 100), sub: u * c.qty, disc: u * c.qty * q / 100, total: rs(u * c.qty * (100 - q) / 100),
+        inc: () => set({ cart: st.cart.map((x) => (x.id === c.id ? { id: c.id, qty: x.qty + 1 } : x)) }),
+        dec: () => set({ cart: st.cart.map((x) => (x.id === c.id ? { id: c.id, qty: x.qty - 1 } : x)).filter((x) => x.qty > 0) }) };
+    });
+    const subN = lines.reduce((a, l) => a + l.sub, 0);
+    const discN = lines.reduce((a, l) => a + l.disc, 0);
+    const totalN = subN - discN;
+
+    const creditUsedN = CREDIT_BASE + st.orders.filter((o) => o.pay === 'On credit').reduce((a, o) => a + o.totalN, 0);
+    const creditAvailN = CREDIT_LIMIT - creditUsedN;
+    const overCredit = farmer && totalN > creditAvailN;
+
+    const placeOrder = () => {
+      if (overCredit || lines.length === 0) { return; }
+      const id = '#' + st.nextId;
+      const summary = lines.map((l) => PRODUCTS.find((p) => p.id === l.id).name.en + ' × ' + l.qty).join(', ');
+      const order = { id: id, who: dealer ? 'Dealer' : 'Farmer', summary: summary, pay: dealer ? 'Paid' : 'On credit', totalN: totalN };
+      set({ orders: st.orders.concat([order]), nextId: st.nextId + 1, cart: [], screen: 'done', lastId: id, lastPay: dealer ? 'paid' : 'credit' });
+    };
+
+    const scr = { home: st.screen === 'home', product: st.screen === 'product', cart: st.screen === 'cart', checkout: st.screen === 'checkout',
+      done: st.screen === 'done', account: st.screen === 'account', apply: st.screen === 'apply' };
+    const cartCount = st.cart.reduce((a, c) => a + c.qty, 0);
+    const tabDefs = [
+      { k: 'home', label: t.tabHome, on: scr.home || scr.product, go: () => set({ screen: 'home' }) },
+      { k: 'cart', label: t.tabCart, on: scr.cart || scr.checkout || scr.done, go: () => set({ screen: 'cart' }) },
+      { k: 'account', label: t.tabAccount, on: scr.account || scr.apply, go: () => set({ screen: 'account' }) }
+    ];
+    const tabs = tabDefs.map((d) => ({ label: d.label, go: d.go, color: d.on ? '#1F4D2E' : '#55614F', fw: d.on ? '700' : '500',
+      isHome: d.k === 'home', isCart: d.k === 'cart', isAccount: d.k === 'account', hasBadge: d.k === 'cart' && cartCount > 0, badge: String(cartCount) }));
+
+    const adm = { requests: st.adminTab === 'requests', pricing: st.adminTab === 'pricing', orders: st.adminTab === 'orders' };
+    const adminTabs = [['requests', 'Dealer requests'], ['pricing', 'Pricing'], ['orders', 'Orders and credit']].map((x) => ({
+      label: x[1], set: () => set({ adminTab: x[0] }), line: st.adminTab === x[0] ? '#1F4D2E' : 'transparent',
+      fw: st.adminTab === x[0] ? '700' : '500', color: st.adminTab === x[0] ? '#1F4D2E' : '#4F5B50' }));
+
+    const bump = (id, key, d) => {
+      const cp2 = Object.assign({}, st.prices);
+      cp2[id] = Object.assign({}, st.prices[id]);
+      cp2[id][key] = Math.max(10, st.prices[id][key] + d);
+      set({ prices: cp2 });
+    };
+    const priceRows = PRODUCTS.map((p) => ({ name: p.name.en, b2c: rs(st.prices[p.id].b2c), b2b: rs(st.prices[p.id].b2b),
+      b2cDown: () => bump(p.id, 'b2c', -10), b2cUp: () => bump(p.id, 'b2c', 10), b2bDown: () => bump(p.id, 'b2b', -10), b2bUp: () => bump(p.id, 'b2b', 10) }));
+
+    const orderRows = st.orders.map((o) => ({ id: o.id, who: o.who, summary: o.summary, pay: o.pay, total: rs(o.totalN) }));
+
+    return {
+      t: t, langs: langs, custLabel: custLabel, chipBg: chipBg, chipFg: chipFg, scr: scr, products: products, cur: cur, qty: st.qty, tiers: tiers, chips: chips,
+      goHome: () => set({ screen: 'home' }), goCart: () => set({ screen: 'cart' }), goCheckout: () => set({ screen: 'checkout' }), goApply: () => set({ screen: 'apply' }), goAccount: () => set({ screen: 'account' }),
+      qtyInc: () => set({ qty: Math.min(99, st.qty + 1) }), qtyDec: () => set({ qty: Math.max(1, st.qty - 1) }), addCart: addCart,
+      cartEmpty: lines.length === 0, cartFull: lines.length > 0, lines: lines, sub: rs(subN), disc: rs(discN), total: rs(totalN),
+      isFarmer: farmer, isDealer: dealer, isPending: pending, overCredit: overCredit, placeBg: overCredit ? '#8A938A' : '#1F4D2E', placeOrder: placeOrder,
+      creditLimit: rs(CREDIT_LIMIT), creditUsed: rs(creditUsedN), creditAvail: rs(creditAvailN),
+      lastId: st.lastId, doneMsg: st.lastPay === 'paid' ? t.donePaid : t.doneCredit,
+      uploadLabel: st.uploaded ? ('✓ ' + t.uploaded) : t.upload, submitBg: st.uploaded ? '#1F4D2E' : '#8A938A',
+      doUpload: () => set({ uploaded: true }), doSubmit: () => { if (st.uploaded) { set({ cust: 'dealerPending', screen: 'account', uploaded: false }); } },
+      tabs: tabs, showBar: scr.home && cartCount > 0, cartCount: cartCount, adm: adm, adminTabs: adminTabs, approve: () => set({ cust: 'dealerApproved' }), reject: () => set({ cust: 'farmer' }),
+      priceRows: priceRows, noOrders: st.orders.length === 0, hasOrders: st.orders.length > 0, orderRows: orderRows,
+      resetDemo: () => set(Object.assign({}, DEF, { prices: { animo: { b2c: 450, b2b: 380 }, greengold: { b2c: 620, b2b: 520 }, neemgold: { b2c: 380, b2b: 320 } } }))
+    };
+  }
+}
+
+(function(){
+  var comp = new Component();
+  var tplEl = document.getElementById('tpl');
+  var host = document.getElementById('app');
+  function look(path, scope){
+    var parts = path.trim().split('.'), v = scope[parts[0]];
+    for (var i = 1; i < parts.length && v != null; i++) v = v[parts[i]];
+    return v;
+  }
+  function holes(str, scope){
+    return str.replace(/\{\{\s*([^}]+?)\s*\}\}/g, function(_, p){ var v = look(p, scope); return v == null ? '' : v; });
+  }
+  function build(node, scope, out, ns){
+    if (node.nodeType === 3){ out.appendChild(document.createTextNode(holes(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName.toLowerCase();
+    if (tag === 'sc-if'){
+      var m = /\{\{\s*([^}]+?)\s*\}\}/.exec(node.getAttribute('value') || '');
+      if (m && look(m[1], scope)) Array.prototype.forEach.call(node.childNodes, function(c){ build(c, scope, out, ns); });
+      return;
+    }
+    if (tag === 'sc-for'){
+      var lm = /\{\{\s*([^}]+?)\s*\}\}/.exec(node.getAttribute('list') || '');
+      var list = (lm && look(lm[1], scope)) || [], as = node.getAttribute('as');
+      list.forEach(function(item){
+        var sc = Object.create(scope); sc[as] = item;
+        Array.prototype.forEach.call(node.childNodes, function(c){ build(c, sc, out, ns); });
+      });
+      return;
+    }
+    if (tag === 'svg') ns = 'http://www.w3.org/2000/svg';
+    var el = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+    Array.prototype.forEach.call(node.attributes, function(a){
+      if (a.name.indexOf('hint-') === 0) return;
+      if (a.name === 'onclick'){
+        var mm = /\{\{\s*([^}]+?)\s*\}\}/.exec(a.value), fn = mm && look(mm[1], scope);
+        if (typeof fn === 'function') el.addEventListener('click', function(e){ fn(e); });
+        return;
+      }
+      el.setAttribute(a.name, holes(a.value, scope));
+    });
+    Array.prototype.forEach.call(node.childNodes, function(c){ build(c, scope, el, ns); });
+    out.appendChild(el);
+  }
+  function render(){
+    var scrolls = Array.prototype.map.call(host.querySelectorAll('*'), function(e){ return e.scrollTop; });
+    var vals = comp.renderVals(), frag = document.createDocumentFragment();
+    Array.prototype.forEach.call(tplEl.content.childNodes, function(c){ build(c, vals, frag); });
+    host.innerHTML = ''; host.appendChild(frag);
+    var root = host.firstElementChild;
+    if (root && root.children.length > 1){ root.children[0].classList.add('pane-app'); root.children[1].classList.add('pane-admin'); }
+    Array.prototype.forEach.call(host.querySelectorAll('*'), function(e, i){ if (scrolls[i]) e.scrollTop = scrolls[i]; });
+  }
+  window.__render = render;
+  document.getElementById('switch').addEventListener('click', function(){
+    var admin = document.body.classList.toggle('show-admin');
+    document.body.classList.toggle('show-app', !admin);
+    this.textContent = admin ? 'Customer app' : 'Admin panel';
+  });
+  render();
+})();
+</script>
+</body>
+</html>
